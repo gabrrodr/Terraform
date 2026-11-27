@@ -1,0 +1,7 @@
+Project: Cloud Engineering Day 2
+Environment: prod
+Content: This is a test file.
+
+
+Existing file content:
+This is an already existing file that i want terraform to access and read.

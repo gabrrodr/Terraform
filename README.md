@@ -98,28 +98,73 @@ Terraform module architecture
 ![alt text](image-1.png)
 
 
-What is a Terraform variable?
+## Day 3
 
+What is Terraform state?
+Terraform's record.
 
+When you run terraform init and apply and Terraform creates a file or container or whatever it is your resource says to create, it creates a state file.
+Later, terraform remembers what it created so it can compare it with what you are asking it to do the next time.
 
-What is the difference between a variable and a local?
+![alt text](image.png)
 
+Why is it important?
 
+Lets say Im working on a company infrastructure project.
+3 VMS
+2 Vnet
+5 storage accounts
+10 security rules
 
-What is an output?
+Terraform needs to know which infrastructure objects correspond to each resource. it does this recording those relationships with state
 
+Never commit these files to github because the can contain passwords and tokens, etc even when configured as sensistive
 
+```bash
+terraform state list
+```
+This shows resouce addresses Terraform tracks.
 
-What is a data source?
+I can inspect each resource with:
 
+```bash
+terraform state show data.local_file.input_file
+```
 
+I can mv (change resource address. doesnt move real infrastructure), rm (remove resource from state tracking. diff than destroying the object), pull (read current state snapshot) and push (write a state snapshot)
 
-What is a Terraform module?
+TERRAFORM DEPENDENCIES
 
+How does terraform know which resource to create first?
+Implicit dependencies: when resource B references resource A, terraform understands it needs A first
 
+Explicit dependencies: depends_on = []
+For when Terraform cant automatically detect dependencies.
 
-What is the root module?
+TERRAFORM LYFECYCLE rules
 
+Create resource -> Update resource -> Destroy resource
 
+sometimes we want to control how terraform handles changes so we use: lifecycle block
 
-Why are reusable modules important in large organisations?
+example: 
+create new resource before destroying old one (like for a production server)
+prevent something to be destroyed, so terraform rejects a plan where the resource is destroyed
+Ignoe changes done to, for ex, tags. because they happen to be managed by another system
+
+```hcl
+lifecycle {
+  create_before_destroy = true
+  prevent_destroy = true
+  ignore_changes = [tags]
+}
+```
+
+IMPORTING EXISTING RESOURCES
+
+Imagine: your company already has infrastructure
+Someone created a resource manually in azure
+But now team wants terraform to manage it
+
+how do you di it? Import it
+

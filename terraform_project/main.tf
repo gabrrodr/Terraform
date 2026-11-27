@@ -24,3 +24,13 @@ module "output_file" {
     EOT
 
 }
+
+resource "local_file" "protected" {
+    filename = "${path.module}/important.txt"
+    content =  "Dont destroy me please"
+}
+
+resource "local_file" "existing" {
+    filename = "${path.module}/existing.txt"
+    content = "I already exist"
+}
